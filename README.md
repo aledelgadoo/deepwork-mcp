@@ -1,71 +1,45 @@
 # deepwork-mcp
 
-**Your agents work while you do deep work.**
+**Your AI agents work while you focus.**
 
 English | [Español](README.es.md)
 
-Chatting with an AI agent in real time means waiting for answers you cannot predict, and that waiting breaks your concentration. `deepwork-mcp` is an MCP server that turns it around: you hand over a batch of tasks, close the window, and come back at a fixed time to read one summary.
+## The problem
 
-- **A real clock.** Agents have no sense of time. Every tool response tells them how long is left.
-- **No interruptions.** Instead of asking you, the agent records the question, the assumption it took, and carries on.
-- **One block, many agents.** Several sessions or projects share the same clock and the same summary.
-- **A digest that survives.** `DIGEST.md` is updated on every change, so it is there even if an agent crashes.
+You hand a task to an agent and try to focus on something else, but you don't know when it will answer. You keep checking, and never get to deep focus.
 
-> Status: early version (0.1). Covered by automated tests; not yet tried widely with real agents.
+## The solution
 
-## Requirements
+Give the agent a list of tasks and a time to be back. Walk away, then read a single summary.
 
-[uv](https://docs.astral.sh/uv/) and an agent that supports MCP.
+1. **It writes down** your tasks and starts a clock (90 minutes unless you say otherwise).
+2. **It works** without asking you. When in doubt, it makes a reasonable assumption and records it.
+3. **It wraps up** on time: nothing new is started in the last 15%.
+4. **It leaves a summary** in `DIGEST.md`: what is done, what is left and which decisions to review.
+
+It works with any agent that supports [MCP](https://modelcontextprotocol.io), the standard way to give tools to an agent. Several agents can share one clock and one summary.
 
 ## Install
 
-Install the server once:
+You need [uv](https://docs.astral.sh/uv/).
 
 ```
 uv tool install --compile-bytecode git+https://github.com/aledelgadoo/deepwork-mcp
 ```
 
-If your terminal cannot find `deepwork-mcp` afterwards, run this and open a new terminal:
+Connect it to your agent:
 
 ```
-uv tool update-shell
-```
-
-Then register it in your agent.
-
-**Claude Code**
-
-```
+# Claude Code
 claude mcp add --scope user deepwork -- deepwork-mcp
-```
 
-**OpenCode**
-
-```
+# OpenCode
 opencode mcp add --global deepwork -- deepwork-mcp
 ```
 
-**Other agents (`mcpServers` JSON file)**
+In other agents, add an MCP server whose command is `deepwork-mcp`.
 
-```json
-{
-  "mcpServers": {
-    "deepwork": {
-      "command": "deepwork-mcp"
-    }
-  }
-}
-```
-
-To update:
-
-```
-uv tool upgrade deepwork-mcp
-```
-
-### Check the connection before you leave
-
-Make sure your agent shows `deepwork` as connected (in Claude Code, `claude mcp list` or `/mcp`). If it fails to connect, the agent will work **without the clock or the digest**. The server takes a few seconds to start; on a slow machine, raise your agent's MCP startup timeout (in Claude Code, the `MCP_TIMEOUT` environment variable, in milliseconds).
+If your terminal cannot find `deepwork-mcp`, run `uv tool update-shell` and open a new terminal.
 
 ## Use
 
@@ -73,41 +47,41 @@ Tell your agent:
 
 > Use deepwork for a 90 minute block. P1: fix the login bug. P2: write tests for it. P3: update the docs.
 
-Agents that support MCP prompts can use the `deep_work` prompt instead.
+P1 is the most urgent, P3 the least.
 
-**Before you leave**, allow the `deepwork` tools and whatever your tasks need in your agent's permission settings. An agent waiting on a permission dialog is stuck, and this server cannot answer it for you.
+**Before you leave, check two things:**
 
-## Tools
+- `deepwork` shows as **connected** (in Claude Code, `claude mcp list`). Otherwise the agent works with no clock and no summary.
+- The agent has **permission** for what it needs. If it stops to ask, it will sit waiting for you.
 
-| Tool | What it does |
+## Real example
+
+In a 5 minute block, the agent was asked to create a greeting, translate it "into my favourite language" without saying which, and publish the folder to a website. Part of the summary it left (translated from Spanish):
+
+```
+## Decisions to review
+- What is your favourite language?
+  Assumed: English (the original greeting is in Spanish).
+
+- [x] P1 Create saludo.py (done)
+- [x] P2 Create notas.txt with the translated greeting (done)
+- [ ] P3 Publish the folder (blocked): you did not say which service or account.
+```
+
+It asked nothing, recorded what it assumed and published nothing on its own.
+
+## Keep in mind
+
+This is an early version. The server provides the time and the rules, but it cannot force the agent to follow them.
+
+## For developers
+
+| File | What it does |
 | --- | --- |
-| `start_block` | Starts a block, or joins the running one, and queues tasks. |
-| `check_clock` | Minutes left, phase and open tasks. |
-| `update_task` | Marks a task done, blocked or postponed. |
-| `queue_question` | Saves a doubt and the assumption taken. |
-| `finish_block` | Closes the agent's part and returns the digest. |
+| [`core.py`](src/deepwork_mcp/core.py) | The clock, the tasks and the summary. |
+| [`server.py`](src/deepwork_mcp/server.py) | The tools the agent sees. |
+| [`tests/`](tests) | Automated tests: `uv run pytest` |
 
-A block goes `IDLE` → `WORKING` → `WRAP_UP` (final 15%, no new tasks) → `FINISHED`.
+You can change these environment variables: `DEEPWORK_MINUTES` (90), `DEEPWORK_WRAPUP_PERCENT` (15) and `DEEPWORK_HOME` (`~/.deepwork-mcp`).
 
-## Configuration
-
-| Environment variable | Default | Meaning |
-| --- | --- | --- |
-| `DEEPWORK_MINUTES` | `90` | Block length. |
-| `DEEPWORK_WRAPUP_PERCENT` | `15` | Share of the block reserved for closing. |
-| `DEEPWORK_HOME` | `~/.deepwork-mcp` | Where state and digests are stored. |
-
-## Limits
-
-An MCP server only answers when it is called. It cannot wake an agent, stop it, or force it to keep working: the rules it sends are instructions the agent is expected to follow.
-
-## Development
-
-```
-uv sync
-uv run pytest
-```
-
-## License
-
-[MIT](LICENSE)
+[MIT](LICENSE) license.

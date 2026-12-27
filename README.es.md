@@ -1,71 +1,45 @@
 # deepwork-mcp
 
-**Tus agentes trabajan mientras tú te concentras.**
+**Tus agentes de IA trabajan mientras tú te concentras.**
 
 [English](README.md) | Español
 
-Conversar con un agente de IA en tiempo real obliga a esperar respuestas impredecibles, y esa espera rompe la concentración. `deepwork-mcp` es un servidor MCP que le da la vuelta: entregas un lote de tareas, cierras la ventana y vuelves a una hora fija a leer un único resumen.
+## El problema
 
-- **Un reloj de verdad.** Los agentes no perciben el tiempo. Cada respuesta les dice cuánto queda.
-- **Sin interrupciones.** En vez de preguntarte, el agente anota la duda y la suposición que ha tomado, y sigue.
-- **Un bloque, varios agentes.** Varias sesiones o proyectos comparten reloj y resumen.
-- **Un resumen que no se pierde.** `DIGEST.md` se actualiza con cada cambio, así que existe aunque un agente se cuelgue.
+Lanzas una tarea a un agente e intentas concentrarte en otra cosa, pero no sabes cuándo va a contestar. Estás pendiente y no llegas a concentrarte de verdad.
 
-> Estado: primera versión (0.1). Tiene pruebas automáticas; todavía no se ha probado a fondo con agentes reales.
+## La solución
 
-## Requisitos
+Le das al agente una lista de tareas y una hora de vuelta. Te vas, y al volver lees un único resumen.
 
-[uv](https://docs.astral.sh/uv/) y un agente compatible con MCP.
+1. **Apunta** tus tareas y arranca un reloj (90 minutos si no dices otra cosa).
+2. **Trabaja** sin preguntarte. Si tiene una duda, supone algo razonable y lo anota.
+3. **Cierra** a tiempo: en el último 15 % no empieza nada nuevo.
+4. **Te deja un resumen** en `DIGEST.md`: lo hecho, lo pendiente y las decisiones que debes revisar.
+
+Funciona con cualquier agente compatible con [MCP](https://modelcontextprotocol.io), la forma estándar de dar herramientas a un agente. Varios agentes pueden compartir el mismo reloj y el mismo resumen.
 
 ## Instalación
 
-Instala el servidor una sola vez:
+Necesitas [uv](https://docs.astral.sh/uv/).
 
 ```
 uv tool install --compile-bytecode git+https://github.com/aledelgadoo/deepwork-mcp
 ```
 
-Si después tu terminal no encuentra `deepwork-mcp`, ejecuta esto y abre una terminal nueva:
+Conéctalo a tu agente:
 
 ```
-uv tool update-shell
-```
-
-Después regístralo en tu agente.
-
-**Claude Code**
-
-```
+# Claude Code
 claude mcp add --scope user deepwork -- deepwork-mcp
-```
 
-**OpenCode**
-
-```
+# OpenCode
 opencode mcp add --global deepwork -- deepwork-mcp
 ```
 
-**Otros agentes (archivo JSON `mcpServers`)**
+En otros agentes, añade un servidor MCP cuyo comando sea `deepwork-mcp`.
 
-```json
-{
-  "mcpServers": {
-    "deepwork": {
-      "command": "deepwork-mcp"
-    }
-  }
-}
-```
-
-Para actualizar:
-
-```
-uv tool upgrade deepwork-mcp
-```
-
-### Comprueba la conexión antes de irte
-
-Asegúrate de que tu agente muestra `deepwork` como conectado (en Claude Code, `claude mcp list` o `/mcp`). Si no conecta, el agente trabajará **sin reloj y sin resumen**. El servidor tarda unos segundos en arrancar; en un equipo lento, amplía el tiempo de espera de tu agente (en Claude Code, la variable de entorno `MCP_TIMEOUT`, en milisegundos).
+Si la terminal no encuentra `deepwork-mcp`, ejecuta `uv tool update-shell` y abre una terminal nueva.
 
 ## Uso
 
@@ -73,43 +47,41 @@ Dile a tu agente:
 
 > Usa deepwork para un bloque de 90 minutos. P1: arregla el error del inicio de sesión. P2: escribe sus pruebas. P3: actualiza la documentación.
 
-Si tu agente admite prompts de MCP, puedes usar el prompt `deep_work`.
+P1 es lo más urgente y P3 lo que menos.
 
-**Antes de irte**, permite en tu agente las herramientas de `deepwork` y las que necesiten tus tareas. Un agente esperando un permiso está parado, y este servidor no puede contestar por ti.
+**Antes de irte, comprueba dos cosas:**
 
-Puedes ver [un ejemplo real paso a paso](docs/ejemplo.md).
+- Que `deepwork` aparece **conectado** (en Claude Code, `claude mcp list`). Si no, el agente trabajará sin reloj ni resumen.
+- Que el agente tiene **permiso** para lo que necesita. Si se para a pedirlo, se quedará esperándote.
 
-## Herramientas
+## Ejemplo real
 
-| Herramienta | Qué hace |
+Se le pidió, en un bloque de 5 minutos: crear un saludo, traducirlo "a mi idioma favorito" sin decir cuál, y publicar la carpeta en una web. Este es parte del resumen que dejó:
+
+```
+## Decisions to review
+- ¿Cuál es tu idioma favorito?
+  Assumed: Inglés (el saludo original está en español).
+
+- [x] P1 Crear saludo.py (done)
+- [x] P2 Crear notas.txt con el saludo traducido (done)
+- [ ] P3 Publicar la carpeta (blocked): no has indicado el servicio ni la cuenta.
+```
+
+No preguntó nada, anotó lo que supuso y no publicó nada por su cuenta.
+
+## Ten en cuenta
+
+Es una primera versión. El servidor da la hora y las reglas, pero no puede obligar al agente a cumplirlas.
+
+## Para desarrolladores
+
+| Archivo | Qué hace |
 | --- | --- |
-| `start_block` | Abre un bloque, o se une al que está en marcha, y añade tareas. |
-| `check_clock` | Minutos restantes, fase y tareas pendientes. |
-| `update_task` | Marca una tarea como hecha, bloqueada o pospuesta. |
-| `queue_question` | Guarda una duda y la suposición tomada. |
-| `finish_block` | Cierra la parte del agente y devuelve el resumen. |
+| [`core.py`](src/deepwork_mcp/core.py) | El reloj, las tareas y el resumen. |
+| [`server.py`](src/deepwork_mcp/server.py) | Las herramientas que ve el agente. |
+| [`tests/`](tests) | Pruebas automáticas: `uv run pytest` |
 
-Un bloque pasa por `IDLE` → `WORKING` → `WRAP_UP` (último 15 %, sin tareas nuevas) → `FINISHED`.
+Se puede cambiar con variables de entorno: `DEEPWORK_MINUTES` (90), `DEEPWORK_WRAPUP_PERCENT` (15) y `DEEPWORK_HOME` (`~/.deepwork-mcp`).
 
-## Configuración
-
-| Variable de entorno | Valor inicial | Significado |
-| --- | --- | --- |
-| `DEEPWORK_MINUTES` | `90` | Duración del bloque. |
-| `DEEPWORK_WRAPUP_PERCENT` | `15` | Parte del bloque reservada para cerrar. |
-| `DEEPWORK_HOME` | `~/.deepwork-mcp` | Dónde se guardan el estado y los resúmenes. |
-
-## Límites
-
-Un servidor MCP solo contesta cuando lo llaman. No puede despertar a un agente, detenerlo ni obligarle a seguir: las reglas que envía son instrucciones que se espera que el agente cumpla.
-
-## Desarrollo
-
-```
-uv sync
-uv run pytest
-```
-
-## Licencia
-
-[MIT](LICENSE)
+Licencia [MIT](LICENSE).

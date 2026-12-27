@@ -1,5 +1,16 @@
 """Block clock, tasks and digest. No MCP code here.
 
+The words used in this file:
+
+- block: one timed work session. There is one current block at a time.
+- agent: one AI session taking part in the block. Several can join.
+- task: something an agent has to do, with a priority (P1, P2 or P3).
+- question: a doubt an agent had, plus the assumption it made to carry on.
+- digest: the DIGEST.md summary the user reads when they come back.
+
+A block is in one of these phases, worked out from the clock:
+IDLE (no block), WORKING, WRAP_UP (closing, no new tasks) and FINISHED.
+
 State lives in one SQLite file so that several agent sessions, each running its
 own server process, share the same block.
 """
