@@ -43,16 +43,35 @@ Si la terminal no encuentra `deepwork-mcp`, ejecuta `uv tool update-shell` y abr
 
 ## Uso
 
-Dile a tu agente:
+No hace falta que enumeres las tareas. Elige la forma que te venga mejor.
 
-> Usa deepwork para un bloque de 90 minutos. P1: arregla el error del inicio de sesión. P2: escribe sus pruebas. P3: actualiza la documentación.
+**Una lista**, cuando sabes lo que quieres:
+
+> Usa deepwork durante 90 minutos. P1: arregla el error del inicio de sesión. P2: escribe sus pruebas.
 
 P1 es lo más urgente y P3 lo que menos.
 
-**Antes de irte, comprueba dos cosas:**
+**Un objetivo**, y que el agente lo divida en tareas:
 
-- Que `deepwork` aparece **conectado** (en Claude Code, `claude mcp list`). Si no, el agente trabajará sin reloj ni resumen.
-- Que el agente tiene **permiso** para lo que necesita. Si se para a pedirlo, se quedará esperándote.
+> Usa deepwork durante 90 minutos. Objetivo: mejorar las pruebas de este proyecto. Divide tú el trabajo en tareas y priorízalas.
+
+**Planificarlo juntos** (recomendado si aún no lo tienes claro):
+
+> Ayúdame a planificar un bloque de 90 minutos. Propón las tareas y pregúntame las dudas ahora. Cuando te diga "adelante", empieza el bloque con deepwork.
+
+### Antes de irte
+
+- **Permisos.** Antes de arrancar el reloj, el agente debe decirte qué permisos cree que necesitará. Concédelos o dile que no. No siempre acertará: si luego se para a pedir uno, se quedará esperándote.
+- **Conexión.** Comprueba que `deepwork` aparece conectado (en Claude Code, `claude mcp list`). Si no, el agente trabajará sin reloj ni resumen.
+- **Déjalo abierto.** Puedes dejar de mirar, pero no cierres el agente ni dejes que el ordenador se suspenda.
+
+### A tener en cuenta
+
+- **Cuántas tareas:** no hay límite; lo que no quepa en el tiempo queda pospuesto. Empieza con 3 a 5.
+- **El reloj es compartido:** otra sesión se une al bloque en marcha. Para empezar de cero, di "empieza un bloque nuevo".
+- **Puede terminar antes:** si acaba pronto, no inventa más trabajo.
+- **Varios agentes:** mejor en proyectos distintos, porque nada les impide pisarse en el mismo archivo.
+- **`DIGEST.md`** aparece en la carpeta del proyecto. Si usas Git, quizá no quieras guardarlo.
 
 ## Ejemplo real
 

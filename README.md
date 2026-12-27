@@ -43,16 +43,35 @@ If your terminal cannot find `deepwork-mcp`, run `uv tool update-shell` and open
 
 ## Use
 
-Tell your agent:
+You don't need to list the tasks. Pick whatever suits you.
 
-> Use deepwork for a 90 minute block. P1: fix the login bug. P2: write tests for it. P3: update the docs.
+**A list**, when you know what you want:
+
+> Use deepwork for 90 minutes. P1: fix the login bug. P2: write tests for it.
 
 P1 is the most urgent, P3 the least.
 
-**Before you leave, check two things:**
+**A goal**, and the agent splits it into tasks:
 
-- `deepwork` shows as **connected** (in Claude Code, `claude mcp list`). Otherwise the agent works with no clock and no summary.
-- The agent has **permission** for what it needs. If it stops to ask, it will sit waiting for you.
+> Use deepwork for 90 minutes. Goal: improve the tests of this project. Split the work into tasks and prioritise them yourself.
+
+**Plan it together** (recommended if you are not sure yet):
+
+> Help me plan a 90 minute block. Propose the tasks and ask me your questions now. When I say "go", start the block with deepwork.
+
+### Before you leave
+
+- **Permissions.** Before starting the clock, the agent should tell you which permissions it expects to need. Grant them or say no. It will not always guess right: if it later stops to ask, it will sit waiting for you.
+- **Connection.** Check that `deepwork` shows as connected (in Claude Code, `claude mcp list`). Otherwise the agent works with no clock and no summary.
+- **Leave it open.** You can stop watching, but don't close the agent or let your computer sleep.
+
+### Keep in mind
+
+- **How many tasks:** there is no limit; whatever does not fit in the time is postponed. Start with 3 to 5.
+- **The clock is shared:** another session joins the running block. To start over, say "start a new block".
+- **It may finish early:** it does not invent more work.
+- **Several agents:** better in different projects, as nothing stops them from overwriting the same file.
+- **`DIGEST.md`** appears in your project folder. If you use Git, you may not want to commit it.
 
 ## Real example
 

@@ -14,7 +14,12 @@ RULES = """\
 You are working inside a deep work block. The user is away and will come back
 when it ends. Follow these rules.
 
-1. Call start_block with your task list before doing any work. Keep the agent_id.
+1. Before calling start_block, check permissions. List the tools, commands, folders,
+   network access and accounts the tasks are likely to need. If any of them may
+   require the user's approval, tell them now and wait for their answer: this is
+   the only moment you may ask. If nothing needs approval, say so and carry on.
+   Then call start_block with your task list, before doing any work, and keep the
+   agent_id. If the user gave a goal instead of a list, split it into tasks yourself.
 2. Work by priority: P1, then P2, then P3.
 3. Never wait for the user. When in doubt, choose a reasonable assumption, record
    it with queue_question and carry on.
@@ -54,7 +59,9 @@ def start_block(
 ) -> dict:
     """Start the timed block, or join the one already running, and queue your tasks.
 
-    Call this first. Returns your agent_id, which the other tools need.
+    Call this before doing any work, but first tell the user about any permission
+    the tasks may need that you might not have. Returns your agent_id, which the
+    other tools need.
 
     Args:
         tasks: Your tasks, each with a title and a priority (P1, P2 or P3).
