@@ -19,36 +19,53 @@ Conversar con un agente de IA en tiempo real obliga a esperar respuestas imprede
 
 ## Instalación
 
-El comando del servidor es el mismo para todos los agentes:
+Instala el servidor una sola vez:
 
 ```
-uvx --from git+https://github.com/aledelgadoo/deepwork-mcp deepwork-mcp
+uv tool install --compile-bytecode git+https://github.com/aledelgadoo/deepwork-mcp
 ```
+
+Si después tu terminal no encuentra `deepwork-mcp`, ejecuta esto y abre una terminal nueva:
+
+```
+uv tool update-shell
+```
+
+Después regístralo en tu agente.
 
 **Claude Code**
 
 ```
-claude mcp add --scope user deepwork -- uvx --from git+https://github.com/aledelgadoo/deepwork-mcp deepwork-mcp
+claude mcp add --scope user deepwork -- deepwork-mcp
 ```
 
 **OpenCode**
 
 ```
-opencode mcp add --global deepwork -- uvx --from git+https://github.com/aledelgadoo/deepwork-mcp deepwork-mcp
+opencode mcp add --global deepwork -- deepwork-mcp
 ```
 
-**Otros agentes** que usan un archivo JSON `mcpServers`:
+**Otros agentes (archivo JSON `mcpServers`)**
 
 ```json
 {
   "mcpServers": {
     "deepwork": {
-      "command": "uvx",
-      "args": ["--from", "git+https://github.com/aledelgadoo/deepwork-mcp", "deepwork-mcp"]
+      "command": "deepwork-mcp"
     }
   }
 }
 ```
+
+Para actualizar:
+
+```
+uv tool upgrade deepwork-mcp
+```
+
+### Comprueba la conexión antes de irte
+
+Asegúrate de que tu agente muestra `deepwork` como conectado (en Claude Code, `claude mcp list` o `/mcp`). Si no conecta, el agente trabajará **sin reloj y sin resumen**. El servidor tarda unos segundos en arrancar; en un equipo lento, amplía el tiempo de espera de tu agente (en Claude Code, la variable de entorno `MCP_TIMEOUT`, en milisegundos).
 
 ## Uso
 
@@ -59,6 +76,8 @@ Dile a tu agente:
 Si tu agente admite prompts de MCP, puedes usar el prompt `deep_work`.
 
 **Antes de irte**, permite en tu agente las herramientas de `deepwork` y las que necesiten tus tareas. Un agente esperando un permiso está parado, y este servidor no puede contestar por ti.
+
+Puedes ver [un ejemplo real paso a paso](docs/ejemplo.md).
 
 ## Herramientas
 

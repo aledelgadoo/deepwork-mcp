@@ -19,36 +19,53 @@ Chatting with an AI agent in real time means waiting for answers you cannot pred
 
 ## Install
 
-The server command is the same for every agent:
+Install the server once:
 
 ```
-uvx --from git+https://github.com/aledelgadoo/deepwork-mcp deepwork-mcp
+uv tool install --compile-bytecode git+https://github.com/aledelgadoo/deepwork-mcp
 ```
+
+If your terminal cannot find `deepwork-mcp` afterwards, run this and open a new terminal:
+
+```
+uv tool update-shell
+```
+
+Then register it in your agent.
 
 **Claude Code**
 
 ```
-claude mcp add --scope user deepwork -- uvx --from git+https://github.com/aledelgadoo/deepwork-mcp deepwork-mcp
+claude mcp add --scope user deepwork -- deepwork-mcp
 ```
 
 **OpenCode**
 
 ```
-opencode mcp add --global deepwork -- uvx --from git+https://github.com/aledelgadoo/deepwork-mcp deepwork-mcp
+opencode mcp add --global deepwork -- deepwork-mcp
 ```
 
-**Other agents** that use an `mcpServers` JSON file:
+**Other agents (`mcpServers` JSON file)**
 
 ```json
 {
   "mcpServers": {
     "deepwork": {
-      "command": "uvx",
-      "args": ["--from", "git+https://github.com/aledelgadoo/deepwork-mcp", "deepwork-mcp"]
+      "command": "deepwork-mcp"
     }
   }
 }
 ```
+
+To update:
+
+```
+uv tool upgrade deepwork-mcp
+```
+
+### Check the connection before you leave
+
+Make sure your agent shows `deepwork` as connected (in Claude Code, `claude mcp list` or `/mcp`). If it fails to connect, the agent will work **without the clock or the digest**. The server takes a few seconds to start; on a slow machine, raise your agent's MCP startup timeout (in Claude Code, the `MCP_TIMEOUT` environment variable, in milliseconds).
 
 ## Use
 
