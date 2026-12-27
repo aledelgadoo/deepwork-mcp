@@ -23,11 +23,21 @@ It works with any agent that supports [MCP](https://modelcontextprotocol.io), th
 
 You need [uv](https://docs.astral.sh/uv/).
 
+**1. Install the server**
+
 ```
 uv tool install --compile-bytecode git+https://github.com/aledelgadoo/deepwork-mcp
 ```
 
-Connect it to your agent:
+**2. Let your computer find it**
+
+```
+uv tool update-shell
+```
+
+Then **close your terminal and your agent, and open them again**.
+
+**3. Connect it to your agent**
 
 ```
 # Claude Code
@@ -39,7 +49,7 @@ opencode mcp add --global deepwork -- deepwork-mcp
 
 In other agents, add an MCP server whose command is `deepwork-mcp`.
 
-If your terminal cannot find `deepwork-mcp`, run `uv tool update-shell` and open a new terminal.
+**If you see `Connection closed`**, your agent cannot find the program. Use its full path instead of `deepwork-mcp`: `~/.local/bin/deepwork-mcp` (on Windows, `C:\Users\YOUR_USER\.local\bin\deepwork-mcp.exe`). In Claude Code, run `claude mcp remove deepwork --scope user` before adding it again.
 
 ## Use
 
