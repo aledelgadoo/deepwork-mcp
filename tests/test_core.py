@@ -115,3 +115,26 @@ def test_failed_request_changes_nothing(work):
     with pytest.raises(DeepworkError):
         start(work, duration_minutes=0)
     assert work.check_clock()["phase"] == "IDLE"
+
+
+def test_a_finished_block_is_not_reused(work, clock):
+    agent = start(work)["agent_id"]
+    clock.advance(20)
+    task = work.check_clock(agent)["open_tasks"][0]["id"]
+    work.update_task(agent, task, "done")
+    assert work.finish_block(agent)["phase"] == "FINISHED"
+    again = start(work, duration_minutes=30)
+    assert not again["joined_existing_block"]
+    assert again["minutes_remaining"] == 30
+
+
+def test_agent_can_come_back_to_its_block_before_time(work, clock):
+    agent = start(work)["agent_id"]
+    clock.advance(20)
+    task = work.check_clock(agent)["open_tasks"][0]["id"]
+    work.update_task(agent, task, "done")
+    work.finish_block(agent, "First round.")
+    back = start(work, agent_id=agent)
+    assert back["joined_existing_block"] and back["phase"] == "WORKING"
+    work.update_task(agent, back["open_tasks"][0]["id"], "done")
+    assert "First round." in work.finish_block(agent)["digest"]

@@ -57,7 +57,7 @@ def start_block(
     wrapup_percent: float | None = None,
     new_block: bool = False,
 ) -> dict:
-    """Start the timed block, or join the one already running, and queue your tasks.
+    """Start a timed block, or join one where agents are still working, and queue tasks.
 
     Call this before doing any work, but first tell the user about any permission
     the tasks may need that you might not have. Returns your agent_id, which the

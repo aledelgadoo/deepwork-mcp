@@ -126,17 +126,24 @@ class Deepwork:
 
         with self._tx() as db:
             block = self._current(db)
-            # An expired block is never joined, even if an agent died without closing it.
-            joining = block is not None and not new_block and self._remaining(block) > 0
+            # A running block is joined while someone is still working in it. Once
+            # everyone has finished, or the time is up, the next one starts afresh.
+            # An agent that passes its agent_id can still come back before time.
+            joining = (
+                block is not None
+                and not new_block
+                and self._remaining(block) > 0
+                and (agent_id is not None or self._phase(db, block) != "FINISHED")
+            )
 
             if joining:
+                if agent_id is not None:
+                    self._agent(db, block, agent_id)
+                    db.execute("UPDATE agents SET closed = 0 WHERE id = ?", (agent_id,))
                 if self._phase(db, block) == "WRAP_UP":
                     raise DeepworkError(
                         "The block is in WRAP_UP: no new tasks. Finish what is open."
                     )
-                if agent_id is not None:
-                    self._agent(db, block, agent_id)
-                    db.execute("UPDATE agents SET closed = 0 WHERE id = ?", (agent_id,))
             else:
                 if agent_id is not None:
                     raise DeepworkError(
@@ -247,7 +254,7 @@ class Deepwork:
                     (agent_id,),
                 )
             db.execute(
-                "UPDATE agents SET closed = 1, summary = ? WHERE id = ?",
+                "UPDATE agents SET closed = 1, summary = COALESCE(?, summary) WHERE id = ?",
                 (summary.strip() or None, agent_id),
             )
             digest = self._render(db, block)
@@ -328,7 +335,7 @@ class Deepwork:
         still_open = db.execute(
             "SELECT COUNT(*) FROM agents WHERE block_id = ? AND closed = 0", (block["id"],)
         ).fetchone()[0]
-        if remaining <= 0 and not still_open:
+        if not still_open:
             return "FINISHED"
         if remaining <= block["minutes"] * block["wrapup_percent"] / 100:
             return "WRAP_UP"

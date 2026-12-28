@@ -47,7 +47,18 @@ claude mcp add --scope user deepwork -- deepwork-mcp
 opencode mcp add --global deepwork -- deepwork-mcp
 ```
 
-En otros agentes, añade un servidor MCP cuyo comando sea `deepwork-mcp`.
+**OpenCode necesita dos ajustes más**, o no conecta. En su archivo de configuración, deja la entrada `deepwork` así:
+
+```json
+"deepwork": {
+  "type": "local",
+  "command": ["deepwork-mcp"],
+  "protocol": "legacy",
+  "timeout": { "startup": 60000 }
+}
+```
+
+En otros agentes, añade un servidor MCP cuyo comando sea `deepwork-mcp`. Probado con Claude Code y OpenCode.
 
 **Si te sale `Connection closed`**, tu agente no encuentra el programa. Usa la ruta completa en lugar de `deepwork-mcp`: `~/.local/bin/deepwork-mcp` (en Windows, `C:\Users\TU_USUARIO\.local\bin\deepwork-mcp.exe`). En Claude Code, ejecuta `claude mcp remove deepwork --scope user` antes de añadirlo de nuevo.
 
@@ -78,7 +89,7 @@ P1 es lo más urgente y P3 lo que menos.
 ### A tener en cuenta
 
 - **Cuántas tareas:** no hay límite; lo que no quepa en el tiempo queda pospuesto. Empieza con 3 a 5.
-- **El reloj es compartido:** otra sesión se une al bloque en marcha. Para empezar de cero, di "empieza un bloque nuevo".
+- **El reloj es compartido:** otra sesión se une al bloque mientras alguien siga trabajando. Cuando todos terminan, el siguiente empieza de cero.
 - **Puede terminar antes:** si acaba pronto, no inventa más trabajo.
 - **Varios agentes:** mejor en proyectos distintos, porque nada les impide pisarse en el mismo archivo.
 - **El resumen solo está en el chat:** no se crea ningún archivo en tu proyecto. Con varios agentes, el último en terminar tiene el resumen completo.
