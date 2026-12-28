@@ -15,7 +15,7 @@ Give the agent a list of tasks and a time to be back. Walk away, then read a sin
 1. **It writes down** your tasks and starts a clock (90 minutes unless you say otherwise).
 2. **It works** without asking you. When in doubt, it makes a reasonable assumption and records it.
 3. **It wraps up** on time: nothing new is started in the last 15%.
-4. **It leaves a summary** in `DIGEST.md`: what is done, what is left and which decisions to review.
+4. **It replies with a summary** when it finishes: what is done, what is left and which decisions to review.
 
 It works with any agent that supports [MCP](https://modelcontextprotocol.io), the standard way to give tools to an agent. Several agents can share one clock and one summary.
 
@@ -81,7 +81,7 @@ P1 is the most urgent, P3 the least.
 - **The clock is shared:** another session joins the running block. To start over, say "start a new block".
 - **It may finish early:** it does not invent more work.
 - **Several agents:** better in different projects, as nothing stops them from overwriting the same file.
-- **`DIGEST.md`** appears in your project folder. If you use Git, you may not want to commit it.
+- **The summary lives in the chat:** no file is created in your project. With several agents, the last one to finish has the complete summary.
 
 ## Real example
 

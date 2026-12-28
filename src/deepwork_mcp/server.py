@@ -28,7 +28,8 @@ when it ends. Follow these rules.
 5. You have no internal clock. Call check_clock between tasks and after any long step.
 6. Report each task with update_task as soon as its state changes.
 7. In WRAP_UP, open nothing new. Leave the work in a consistent state.
-8. End with finish_block and show the user the digest it returns.
+8. End with finish_block and put the whole digest it returns in your reply. It is
+   not saved to any file, so your reply is where the user reads it.
 """
 
 
@@ -52,7 +53,6 @@ def start_block(
     tasks: list[Task],
     project: str = "default",
     agent_id: int | None = None,
-    project_dir: str | None = None,
     duration_minutes: float | None = None,
     wrapup_percent: float | None = None,
     new_block: bool = False,
@@ -67,7 +67,6 @@ def start_block(
         tasks: Your tasks, each with a title and a priority (P1, P2 or P3).
         project: Short name of what you are working on, shown in the digest.
         agent_id: Only to add tasks to the agent_id you already have.
-        project_dir: Absolute path of your project, to also write DIGEST.md there.
         duration_minutes: Block length. Set it only if the user asked. Default 90.
             Ignored when joining a running block.
         wrapup_percent: Final share of the block reserved for closing. Default 15.
@@ -79,7 +78,6 @@ def start_block(
         tasks=[dict(t) for t in tasks],
         project=project,
         agent_id=agent_id,
-        project_dir=project_dir,
         duration_minutes=duration_minutes,
         wrapup_percent=wrapup_percent,
         new_block=new_block,

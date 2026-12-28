@@ -15,7 +15,7 @@ Le das al agente una lista de tareas y una hora de vuelta. Te vas, y al volver l
 1. **Apunta** tus tareas y arranca un reloj (90 minutos si no dices otra cosa).
 2. **Trabaja** sin preguntarte. Si tiene una duda, supone algo razonable y lo anota.
 3. **Cierra** a tiempo: en el último 15 % no empieza nada nuevo.
-4. **Te deja un resumen** en `DIGEST.md`: lo hecho, lo pendiente y las decisiones que debes revisar.
+4. **Te responde con un resumen** al terminar: lo hecho, lo pendiente y las decisiones que debes revisar.
 
 Funciona con cualquier agente compatible con [MCP](https://modelcontextprotocol.io), la forma estándar de dar herramientas a un agente. Varios agentes pueden compartir el mismo reloj y el mismo resumen.
 
@@ -81,7 +81,7 @@ P1 es lo más urgente y P3 lo que menos.
 - **El reloj es compartido:** otra sesión se une al bloque en marcha. Para empezar de cero, di "empieza un bloque nuevo".
 - **Puede terminar antes:** si acaba pronto, no inventa más trabajo.
 - **Varios agentes:** mejor en proyectos distintos, porque nada les impide pisarse en el mismo archivo.
-- **`DIGEST.md`** aparece en la carpeta del proyecto. Si usas Git, quizá no quieras guardarlo.
+- **El resumen solo está en el chat:** no se crea ningún archivo en tu proyecto. Con varios agentes, el último en terminar tiene el resumen completo.
 
 ## Ejemplo real
 

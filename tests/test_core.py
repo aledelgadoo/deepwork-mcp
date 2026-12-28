@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pytest
 
 from deepwork_mcp.core import Deepwork, DeepworkError
@@ -100,22 +98,15 @@ def test_abandoned_block_is_replaced_once_expired(work, clock):
     assert again["minutes_remaining"] == 90
 
 
-def test_digest_is_current_before_finishing(work, tmp_path):
-    project = tmp_path / "project"
-    project.mkdir()
-    agent = start(work, project_dir=str(project))["agent_id"]
+def test_digest_is_returned_and_no_file_is_written(work, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    agent = start(work)["agent_id"]
     work.queue_question(agent, "Which format?", "Markdown")
-    text = (project / "DIGEST.md").read_text(encoding="utf-8")
-    assert "Which format?" in text and "Assumed: Markdown" in text
-
-
-def test_existing_user_digest_is_not_overwritten(work, tmp_path):
-    project = tmp_path / "project"
-    project.mkdir()
-    (project / "DIGEST.md").write_text("mine", encoding="utf-8")
-    start(work, project_dir=str(project))
-    assert (project / "DIGEST.md").read_text(encoding="utf-8") == "mine"
-    assert Path(project / "DIGEST.deepwork.md").exists()
+    task = work.check_clock(agent)["open_tasks"][0]["id"]
+    work.update_task(agent, task, "done")
+    digest = work.finish_block(agent)["digest"]
+    assert "Which format?" in digest and "Assumed: Markdown" in digest
+    assert not list(tmp_path.rglob("*.md"))
 
 
 def test_failed_request_changes_nothing(work):

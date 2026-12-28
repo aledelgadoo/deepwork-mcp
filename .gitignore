@@ -3,7 +3,3 @@ __pycache__/
 .venv/
 dist/
 uv.lock
-
-# Summaries written by deepwork-mcp
-DIGEST.md
-DIGEST.deepwork.md
